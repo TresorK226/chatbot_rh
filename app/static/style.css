@@ -1,0 +1,24 @@
+body {
+    background-color: #f8f9fa;
+}
+
+#chat-box {
+    background-color: #ffffff;
+    border-radius: 10px;
+    padding: 15px;
+}
+
+#chat-box .badge {
+    font-size: 0.95rem;
+    font-weight: normal;
+    max-width: 85%;
+    word-wrap: break-word;
+}
+
+.navbar-brand {
+    font-weight: bold;
+}
+
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+}

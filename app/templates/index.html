@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h4>💬 Assistant RH - Fonction Publique</h4>
+                <small>Posez vos questions sur les congés, la paie, les politiques RH...</small>
+            </div>
+            <div class="card-body" id="chat-box" style="height: 400px; overflow-y: auto;">
+                <div class="text-center text-muted" id="welcome-msg">
+                    <p>👋 Bonjour ! Je suis votre assistant RH. Que puis-je faire pour vous ?</p>
+                    <p><small>Ex: "Je veux poser un congé", "Ma paie", "Remboursement de frais"</small></p>
+                </div>
+                <div id="messages"></div>
+            </div>
+            <div class="card-footer">
+                <div class="input-group">
+                    <input type="email" id="email-input" class="form-control" placeholder="Votre email (optionnel)" style="max-width: 200px;">
+                    <input type="text" id="user-input" class="form-control" placeholder="Tapez votre message..." autofocus>
+                    <button class="btn btn-primary" id="send-btn">Envoyer</button>
+                </div>
+                <small class="text-muted">Identifiez-vous pour que je puisse traiter vos demandes personnelles.</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('send-btn').addEventListener('click', sendMessage);
+    document.getElementById('user-input').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') sendMessage();
+    });
+
+    function sendMessage() {
+        const input = document.getElementById('user-input');
+        const email = document.getElementById('email-input').value;
+        const message = input.value.trim();
+        if (!message) return;
+
+        // Afficher le message de l'utilisateur
+        const msgDiv = document.getElementById('messages');
+        const userMsg = document.createElement('div');
+        userMsg.className = 'text-end mb-2';
+        userMsg.innerHTML = `<span class="badge bg-secondary p-2">${message}</span>`;
+        msgDiv.appendChild(userMsg);
+
+        // Effacer l'input
+        input.value = '';
+        document.getElementById('welcome-msg').style.display = 'none';
+
+        // Appel AJAX
+        fetch('/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: message, email: email })
+        })
+        .then(response => response.json())
+        .then(data => {
+            const botMsg = document.createElement('div');
+            botMsg.className = 'text-start mb-2';
+            botMsg.innerHTML = `<span class="badge bg-primary p-2" style="white-space: normal;">${data.response}</span>`;
+            msgDiv.appendChild(botMsg);
+            // Scroll en bas
+            document.getElementById('chat-box').scrollTop = document.getElementById('chat-box').scrollHeight;
+        })
+        .catch(error => console.error('Erreur:', error));
+    }
+</script>
+{% endblock %}
